@@ -76,6 +76,13 @@ def test_a_missing_and_a_truncated_file_are_counted(tmp_path):
     assert "config/brain_1/a.all.bw" in problem
 
 
+def test_a_subdir_ignores_changes_in_other_configs(tmp_path):
+    root, scenario, manifest = prepared_tree(tmp_path)
+    (scenario / "b.all.bw").write_bytes(b"x" * 50)
+    assert manifest_problem(root, manifest, subdir="other_config") is None
+    assert manifest_problem(root, manifest, subdir="config") is not None
+
+
 def test_a_tree_without_manifest_is_a_problem(tmp_path):
     root, _, manifest = prepared_tree(tmp_path)
     manifest.unlink()

@@ -3,6 +3,7 @@
 
 --commit-file: the commit the tree was prepared at must be the one checked out.
 --manifest: every file listed there must be under --root with the same size.
+--subdir: check only the manifest entries under this folder of --root.
 --plan: a Snakemake dry run of the preparation, read from stdin, must plan no
 rule besides the allowed ones.
 --forbid: with --plan, the dry run must plan none of the listed rules.
@@ -85,12 +86,14 @@ def write_manifest(root, manifest):
             handle.write(f"{path}\t{size}\n")
 
 
-def manifest_problem(root, manifest):
+def manifest_problem(root, manifest, subdir=None):
     try:
         with open(manifest) as handle:
             expected = dict(line.rstrip("\n").split("\t") for line in handle)
     except FileNotFoundError:
         return f"{manifest} is missing: the tree was not prepared with make euler"
+    if subdir:
+        expected = {path: size for path, size in expected.items() if path.startswith(subdir + "/")}
     found = file_sizes(root)
     missing = sorted(path for path in expected if path not in found)
     resized = sorted(path for path in expected if path in found and found[path] != int(expected[path]))
@@ -105,6 +108,7 @@ def main():
     parser.add_argument("--commit-file")
     parser.add_argument("--root", help="directory the manifest describes")
     parser.add_argument("--manifest")
+    parser.add_argument("--subdir")
     parser.add_argument("--write-manifest", action="store_true")
     parser.add_argument("--plan", action="store_true")
     parser.add_argument("--allow", nargs="*", default=["build_fastder"])
@@ -117,7 +121,7 @@ def main():
 
     problems = []
     if args.manifest:
-        problems.append(manifest_problem(args.root, args.manifest))
+        problems.append(manifest_problem(args.root, args.manifest, args.subdir))
     if args.commit_file:
         head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
                               text=True, check=True).stdout.strip()

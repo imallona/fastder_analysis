@@ -141,7 +141,7 @@ pass_timed = $(call timed_pass,$(1),$(2))
 pass_rest = $(SNAKEMAKE) $(2)
 ## For a tree prepared elsewhere: same commit, and nothing to prepare again.
 pass_check = python3 scripts/check_prepared.py --commit-file data/prepared_commit.txt \
-    --root data/fastder --manifest data/prepared_manifest.tsv && \
+    --root data/fastder --subdir $(basename $(1)) --manifest data/prepared_manifest.tsv && \
   ( $(SNAKEMAKE) $(2) --omit-from $(TIMED_PASS_RULES) -n || true ) | python3 scripts/check_prepared.py --plan
 ## Before a rest pass on the cluster, where a timed rule left to run would be
 ## a Slurm job of its own.
