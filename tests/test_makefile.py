@@ -135,7 +135,7 @@ def test_scratch_dir_is_exported_to_the_run():
 def test_the_check_pass_only_plans():
     out = dry_run("CONDA_INIT=/nonexistent/activate", "PASSES=check")
     assert "check_prepared.py --commit-file data/prepared_commit.txt" in out
-    assert "--root data/fastder --manifest data/prepared_manifest.tsv" in out
+    assert "--root data/fastder --subdir config_quick_light --manifest data/prepared_manifest.tsv" in out
     assert out.count("snakemake --cores") == 1
     assert "-n || true ) | python3 scripts/check_prepared.py --plan" in out
 
